@@ -86,8 +86,80 @@ def make_dense(in_dim, out_dim, weight_init_fn):
     }
     pass
 
-# Step 4 - make_activation (not yet solved)
-# TODO: implement
+# Step 4 - make_activation
+import numpy as np
+def make_activation(kind='relu'):
+    """Create a genuinely nonlinear elementwise activation layer.
+
+    Args:
+        kind: str nonlinearity name. Default 'relu' must implement ReLU
+              (zero negatives, pass non-negatives). Other kinds optional.
+
+    Returns:
+        Layer dict with:
+          forward(x) -> (y, cache)
+            x, y: np.ndarray shape (batch, dim)
+          backward(dout, cache) -> (dx, {})
+            dout, dx: np.ndarray shape (batch, dim)
+            param grad dict is always empty (no learnable params)
+
+    Must be elementwise and non-affine; analytic dx must match
+    numerical_gradient / gradient_check.
+    """
+    # TODO: your approach here
+    kind = kind.lower()
+    if kind == 'relu':
+      def forward(x):
+        x = np.asarray(x, dtype=float)
+        mask = x>0
+        y = np.where(mask,x,0.0)
+        return y,mask
+
+      def backward(dout,cache):
+        dout = np.asarray(dout)
+        mask = cache
+        dx = dout * mask
+
+        return dx,{}
+
+    elif kind =='tahn':
+      def forward(x):
+        x = np.asarray(x, dtype=float)
+        y = np.tahn(x)
+        return y,y
+
+      def backward(dout, cache):
+        dout = np.asarray(dout, dtype=float)
+        y = cache
+        dx = dout * (1.0 - y**2)
+        
+        return y,{}
+    
+    elif kind == 'sigmoid':
+      def forward(x):
+        x = np.asarray(x, dtype=float)
+        y = np.where(
+          x >= 0,
+          1.0/(1.0+ np.exp(-x)),
+          np.exp(x)/(1.0+ np.exp(x)),
+        )
+        return y,y
+
+      def backward(dout,cache):
+        dout = np.asarray(dout, dtype=float)
+        y=cache
+        dx = dout * y * (1.0 - y)
+        return dx,{}
+    else:
+      raise ValueError(f"Unsupported activation kind: {kind}")
+
+    return{
+      "params":{},
+      "forward": forward,
+      "backward": backward,
+    }
+
+    pass
 
 # Step 5 - initialize_weights (not yet solved)
 # TODO: implement
