@@ -108,7 +108,7 @@ def make_activation(kind='relu'):
     """
     # TODO: your approach here
     kind = kind.lower()
-    if kind == 'relu':
+    if kind == "relu":
       def forward(x):
         x = np.asarray(x, dtype=float)
         mask = x>0
@@ -122,7 +122,7 @@ def make_activation(kind='relu'):
 
         return dx,{}
 
-    elif kind =='tahn':
+    elif kind =="tahn":
       def forward(x):
         x = np.asarray(x, dtype=float)
         y = np.tahn(x)
@@ -135,7 +135,7 @@ def make_activation(kind='relu'):
         
         return y,{}
     
-    elif kind == 'sigmoid':
+    elif kind == "sigmoid":
       def forward(x):
         x = np.asarray(x, dtype=float)
         y = np.where(
