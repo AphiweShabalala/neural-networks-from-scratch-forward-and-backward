@@ -184,7 +184,7 @@ def initialize_weights(in_dim, out_dim, scheme='he'):
     if scheme in ("he","kaiming"):
       std =np.sqrt(2.0 / in_dim)
     elif scheme in ("xavier","glorot"):
-      std =np.sqrt(2.0/(in_dim,out_dim))
+      std =np.sqrt(2.0/(in_dim+out_dim))
     elif scheme == "lecun":
       std = np.sqrt(1.0/in_dim)
     else:
