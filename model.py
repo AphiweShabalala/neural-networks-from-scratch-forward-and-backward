@@ -177,8 +177,8 @@ def initialize_weights(in_dim, out_dim, scheme='he'):
       b: np.ndarray shape (out_dim,), near zero
     """
     # TODO: your approach here
-    in_dim = int(in_dim[0]) if isinstance(in_dim, (tuple, list)) else int(in_dim)
-    out_dim = int(out_dim[0]) if isinstance(out_dim, (tuple, list)) else int(out_dim)
+    in_dim = int(np.prod(in_dim)) if isinstance(in_dim, (tuple, list, np.ndarray)) else int(in_dim)
+    out_dim = int(np.prod(out_dim)) if isinstance(out_dim, (tuple, list, np.ndarray)) else int(out_dim)
     scheme = scheme.lower()
 
     if scheme in ("he","kaiming"):
