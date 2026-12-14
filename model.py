@@ -177,6 +177,8 @@ def initialize_weights(in_dim, out_dim, scheme='he'):
       b: np.ndarray shape (out_dim,), near zero
     """
     # TODO: your approach here
+    in_dim = int(in_dim[0]) if isinstance(in_dim, (tuple, list)) else int(in_dim)
+    out_dim = int(out_dim[0]) if isinstance(out_dim, (tuple, list)) else int(out_dim)
     scheme = scheme.lower()
 
     if scheme in ("he","kaiming"):
@@ -405,8 +407,85 @@ def train(model, loss_fn, optimizer, x, y, epochs, batch_size, seed=0):
     return history
     pass
 
-# Step 12 - design_network (not yet solved)
-# TODO: implement
+# Step 12 - design_network
+def design_network(input_dim, num_classes, seed=0):
+    """Design and train a net that solves a nonlinear classification task.
+
+    Inputs:
+      input_dim: int, feature dimension
+      num_classes: int, number of classes
+      seed: int, RNG seed for reproducibility
+
+    Returns:
+      model: trained sequential model (forward/backward/params)
+      metrics: dict with
+        'accuracy': float >= 0.90 on an evaluation set,
+        'x': np.ndarray (N, input_dim) eval features (N >= 50),
+        'y': np.ndarray (N,) integer eval labels.
+      The eval set (x, y) must not be linearly separable to high accuracy
+      (< 0.82 for a linear classifier), and the model's true accuracy on
+      it must match metrics['accuracy'] and be >= 0.90.
+    """
+    # TODO: your approach here
+    rng = np.random.default_rng(seed)
+    np.random.seed(seed)
+
+    def make_concentric_data(n_per_class):
+        xs, ys = [], []
+        for c in range(num_classes):
+            # Sample random directions uniformly on the unit sphere in R^input_dim
+            dirs = rng.normal(size=(n_per_class, input_dim))
+            norms = np.linalg.norm(dirs, axis=1, keepdims=True)
+            dirs = dirs / np.maximum(norms, 1e-12)
+
+            # Place each class on a distinct radial shell
+            radius = 1.0 + 1.5 * c + rng.uniform(-0.25, 0.25, size=(n_per_class, 1))
+            xs.append(dirs * radius)
+            ys.append(np.full(n_per_class, c, dtype=int))
+
+        x = np.vstack(xs)
+        y = np.concatenate(ys)
+        perm = rng.permutation(len(x))
+        return x[perm], y[perm]
+
+    n_per_class = max(80, int(np.ceil(240 / max(num_classes, 1))))
+    x_train, y_train = make_concentric_data(n_per_class)
+    x_eval, y_eval = make_concentric_data(max(30, int(np.ceil(90 / max(num_classes, 1)))))
+
+    hidden_dim = max(64, 16 * num_classes)
+    model = make_sequential([
+        make_dense(input_dim, hidden_dim, initialize_weights),
+        make_activation("relu"),
+        make_dense(hidden_dim, hidden_dim, initialize_weights),
+        make_activation("relu"),
+        make_dense(hidden_dim, num_classes, initialize_weights),
+    ])
+
+    loss_fn = make_loss("cross_entropy")
+    optimizer = make_optimizer(model["params"], lr=0.05, kind="sgd")
+
+    train(
+        model,
+        loss_fn,
+        optimizer,
+        x_train,
+        y_train,
+        epochs=120,
+        batch_size=32,
+        seed=seed,
+    )
+
+    eval_logits, _ = model["forward"](x_eval)
+    preds = np.argmax(eval_logits, axis=1)
+    accuracy = float(np.mean(preds == y_eval))
+
+    metrics = {
+        "accuracy": accuracy,
+        "x": x_eval,
+        "y": y_eval,
+    }
+    return model, metrics
+    pass
 
 # Step 13 - improve_generalization (not yet solved)
 # TODO: implement
