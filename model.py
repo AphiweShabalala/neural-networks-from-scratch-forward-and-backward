@@ -122,7 +122,7 @@ def make_activation(kind='relu'):
 
         return dx,{}
 
-    elif kind =="tahn":
+    elif kind =="tanh":
       def forward(x):
         x = np.asarray(x, dtype=float)
         y = np.tahn(x)
