@@ -125,7 +125,7 @@ def make_activation(kind='relu'):
     elif kind =="tanh":
       def forward(x):
         x = np.asarray(x, dtype=float)
-        y = np.tahn(x)
+        y = np.tanh(x)
         return y,y
 
       def backward(dout, cache):
